@@ -109,7 +109,7 @@ html:not(.psu-web-boot-v247) #psuBootV247{display:none!important}
   html,body,#mobileList,.mobile-list,.dategroup{overflow-anchor:none!important;}
 }
 </style>
-<script id="web-v197-version-source">const WEB_VERSION_V197="웹 v4.09";window.__PSU_WEB_VERSION=WEB_VERSION_V197;</script>
+<script id="web-v197-version-source">const WEB_VERSION_V197="웹 v4.10";window.__PSU_WEB_VERSION=WEB_VERSION_V197;</script>
 <script id="web-v389-progress-canonical-resolver">
 (function(){
  if(window.__webProgressCanonicalResolverV389)return;window.__webProgressCanonicalResolverV389=true;
@@ -3212,20 +3212,27 @@ body.general-mode #plist .private-note-btn-v244{display:none!important}
    const kind=amk?'AMK 지원':clean(e.generalOfficeV787)==='pyeongtaek'?'평택 사무실':clean(e.generalOfficeV787)==='hq'?'본사 사무실':'일반 일정';
    return {amk,place,title:amk?'AMK 지원':place,detail:detail+tail,raw:detail,kind,names};
  }
+ function landscapeViewV410(e){
+   const v=view(e);if(clean(e.generalKind)==='support'){
+     const title=clean(e.supportTitleV812||e.weeklyExportV787&&e.weeklyExportV787.work)||(v.amk?'AMK 지원':'지원');
+     const raw=clean(e.content||e.task);return {...v,amk:true,title,kind:title,raw:raw===title?'':raw,detail:raw===title?'':raw};
+   }return v;
+ }
+ window.__generalLandscapeViewV410=landscapeViewV410;
  function manual(card){
    const rows=state.scheduleEvents||[],id=clean(card.dataset.eventId);
    if(id){const found=rows.find(e=>e&&e.eventType==='manual'&&clean(e.eventId)===id);if(found)return found}
    return rows.find(e=>e&&e.eventType==='manual'&&clean(e.unit)===clean(card.dataset.unit)&&clean(e.date)===clean(card.dataset.date))||null;
  }
- function show(e){
-   const v=view(e);
+ function show(e,landscape=false){
+   const v=landscape?landscapeViewV410(e):view(e);
    mtitle.textContent=`${v.title} 상세`;
    mbody.innerHTML=`<div class="detail"><div class="label">날짜</div><b>${safe(e.date||'')}</b><div class="label">일정 종류</div><span>${safe(v.kind)}</span><div class="label">장소</div><span>${safe(v.place)}</span><div class="label">일정 내용</div><span>${safe(v.raw||'추가 내용 없음')}</span><div class="label">참여 인원</div><span>${safe(v.names.length?v.names.join(', '):'지정 없음')}</span></div>`;
    modalback.classList.add('show');
  }
- function decorate(){
-   document.querySelectorAll('#calendar .event[data-unit][data-date],#mobileList .mcard[data-unit][data-date]').forEach(c=>{
-     const e=manual(c);if(!e)return;const v=view(e);
+ function decorate(scope=document){
+   scope.querySelectorAll('#calendar .event[data-unit][data-date],#mobileList .mcard[data-unit][data-date],.master-land-event-v324.general-manual-v295[data-unit][data-date]').forEach(c=>{
+     const e=manual(c);if(!e)return;const landscape=c.classList.contains('master-land-event-v324'),v=landscape?landscapeViewV410(e):view(e);
      c.classList.add('general-manual-v295');c.classList.toggle('general-amk-v408',v.amk);
      const loc=c.querySelector('.loc');if(loc)loc.textContent=v.amk?v.place:'일반';
      const u=c.querySelector('.unit');if(u)u.textContent=v.title;
@@ -3234,9 +3241,10 @@ body.general-mode #plist .private-note-btn-v244{display:none!important}
      if(line){line.textContent='';const t=document.createElement('span');t.className='task';t.textContent=v.detail;line.appendChild(t)}
      const mobileTask=c.querySelector('.mtask');if(mobileTask)mobileTask.textContent=v.detail;
      const sn=c.querySelector('.sn');if(sn)sn.textContent='';
-     c.onclick=ev=>{ev.preventDefault();ev.stopPropagation();show(e)};
+     c.onclick=ev=>{ev.preventDefault();ev.stopPropagation();show(e,landscape)};
    });
  }
+ window.__decorateGeneralLandscapeV410=decorate;
  const rc=window.renderCalendar;if(typeof rc==='function')window.renderCalendar=renderCalendar=function(){const r=rc.apply(this,arguments);decorate();return r};
  const rm=window.renderMobile;if(typeof rm==='function')window.renderMobile=renderMobile=function(){const r=rm.apply(this,arguments);decorate();return r};
  setTimeout(decorate,400);
@@ -3387,13 +3395,20 @@ body.master-landscape-v324-on #masterLandscapeV324{display:block}
 #masterLandscapeV324 .event.master-land-event-v324 .progress-info-chip-v164{font-size:8px!important;padding:1px 4px!important}
 .master-land-personal-add-v384{flex:0 0 auto;border:1px dashed #c9bce8;background:#faf8ff;color:#7557aa;border-radius:8px;padding:0 4px;font-size:7px;font-weight:900;line-height:15px;white-space:nowrap;cursor:pointer;opacity:.8}
 .master-land-personal-line-v384{margin:0 0 4px;padding:2px 4px;border-left:2px solid #bca9e7;background:#faf8ff;color:#5e4298;border-radius:4px;font-size:8px;font-weight:850;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+/* v4.10: landscape card display only. Keep complete equipment names visible. */
+#masterLandscapeV324 .event.master-land-event-v324 .e1{flex-wrap:wrap;align-items:baseline}
+#masterLandscapeV324 .event.master-land-event-v324 .unit{flex:0 0 100%;max-width:100%;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:anywhere}
+#masterLandscapeV324 .event.master-land-event-v324.general-manual-v295{background:#f7f5ff!important;border-color:#c4b5fd!important}
+#masterLandscapeV324 .event.master-land-event-v324.general-amk-v408{background:#fff!important;border-color:#dbe1eb!important}
+#masterLandscapeV324 .event.master-land-event-v324.general-manual-v295 .vendor-edge-v169{display:none!important}
+#masterLandscapeV324 .event.master-land-event-v324.general-manual-v295 .task{white-space:normal;overflow-wrap:anywhere}
 @media(orientation:portrait){#masterLandscapeV324{display:none!important}}
 </style>
 <script id="web-v324-master-landscape-infinite-script">
 (function(){
  if(window.__webV324MasterLandscapeInstalled)return;window.__webV324MasterLandscapeInstalled=true;
  const MIN_W=560,MAX_MOBILE_W=1000,MAX_MOBILE_H=650;
- let root=null,months=null,active=false,minMonth=null,maxMonth=null,scrollRaf=0,refreshRaf=0,initializing=false;
+ let root=null,months=null,active=false,minMonth=null,maxMonth=null,scrollRaf=0,refreshRaf=0,initializing=false,filterAnchorV410=null,focusTokenV410=0;
  const leaveCache=Object.create(null),leaveLoaded=new Set(),leaveLoading=new Set();let leaveGenerationV358=0;
  function firstOf(d){return new Date(d.getFullYear(),d.getMonth(),1,12,0,0,0)}
  function shiftMonth(d,n){return new Date(d.getFullYear(),d.getMonth()+n,1,12,0,0,0)}
@@ -3436,7 +3451,7 @@ body.master-landscape-v324-on #masterLandscapeV324{display:block}
  function sortedEvents(ds){
    const list=typeof activeEvents==='function'?activeEvents():(state.scheduleEvents||[]);return list.filter(e=>e&&String(e.date||'')===ds&&(typeof matchEvent!=='function'||matchEvent(e))).sort((a,b)=>(vendorOrderV167(a)-vendorOrderV167(b))||(AREA_ORDER[areaOf(a)]||9)-(AREA_ORDER[areaOf(b)]||9)||String(a.unit||'').localeCompare(String(b.unit||''),'ko'));
  }
- function cardHtml(e,ds){const a=areaOf(e),note=String(e.note||'').trim(),v=(typeof vendorValueV167==='function'?vendorValueV167(e):String(e&&e.vendor||'').trim().toUpperCase());return `<div class="event master-land-event-v324 ${vendorClassV167(e)}" data-unit="${esc(e.unit||'')}" data-date="${esc(ds)}"><button type="button" class="vendor-edge-v169" data-v="${esc(v)}" title="팀 지정 (이 날짜 일정만 적용)" aria-label="팀 지정"></button><div class="e1"><span class="loc ${badge(a)}">${esc(a)} ${esc(e.line||'')}</span><span class="unit">${esc(e.unit||'')}</span><span class="etype">${esc(e.type||'')}</span></div><span class="task">${esc(e.task||e.workType||'-')}</span>${note?'<div class="calendar-status-v160"><button type="button" class="progress-info-chip-v164">진행정보</button></div>':''}</div>`}
+ function cardHtml(e,ds){if(e.eventType==='manual'){const g=window.__generalLandscapeViewV410(e);return `<div class="event master-land-event-v324 general-manual-v295${g.amk?' general-amk-v408':''}" data-unit="${esc(e.unit||'')}" data-date="${esc(ds)}" data-event-id="${esc(e.eventId||'')}"><div class="e1"><span class="loc">${esc(g.amk?g.place:'일반')}</span><span class="unit">${esc(g.title)}</span></div>${g.detail?`<span class="task">${esc(g.detail)}</span>`:''}</div>`}const a=areaOf(e),note=String(e.note||'').trim(),v=(typeof vendorValueV167==='function'?vendorValueV167(e):String(e&&e.vendor||'').trim().toUpperCase());return `<div class="event master-land-event-v324 ${vendorClassV167(e)}" data-unit="${esc(e.unit||'')}" data-date="${esc(ds)}"><button type="button" class="vendor-edge-v169" data-v="${esc(v)}" title="팀 지정 (이 날짜 일정만 적용)" aria-label="팀 지정"></button><div class="e1"><span class="loc ${badge(a)}">${esc(a)} ${esc(e.line||'')}</span><span class="unit">${esc(e.unit||'')}</span><span class="etype">${esc(e.type||'')}</span></div><span class="task">${esc(e.task||e.workType||'-')}</span>${note?'<div class="calendar-status-v160"><button type="button" class="progress-info-chip-v164">진행정보</button></div>':''}</div>`}
  function personalItemsV384(ds){try{const fn=window.__personalScheduleItemsForDateV384;return typeof fn==='function'?fn(ds):[]}catch(_e){return []}}
  function personalSummaryV384(ds){const a=personalItemsV384(ds),txt=a.map(x=>String(x&&x.title||'').trim()).filter(Boolean).join(' · ');return {items:a,text:txt}}
  function cellHtml(y,m,d){
@@ -3451,7 +3466,7 @@ body.master-landscape-v324-on #masterLandscapeV324{display:block}
    sec.querySelectorAll('[data-leave-date-v324]').forEach(b=>b.onclick=e=>{e.preventDefault();e.stopPropagation();openLeave(b.dataset.leaveDateV324||'')});
    sec.querySelectorAll('[data-personal-date-v384]').forEach(b=>b.onclick=e=>{e.preventDefault();e.stopPropagation();if(typeof window.openPersonalScheduleV262==='function')window.openPersonalScheduleV262('',b.dataset.personalDateV384||'')});
    sec.querySelectorAll('.progress-info-chip-v164').forEach(b=>{const card=b.closest('.master-land-event-v324');if(card)b.onclick=e=>{e.preventDefault();e.stopPropagation();if(typeof window.showProgressInfoV164==='function')window.showProgressInfoV164(card.dataset.unit||'',card.dataset.date||'')}});
-   if(typeof bindEvents==='function')bindEvents(sec);loadLeaveMonth(d);return sec;
+   if(typeof bindEvents==='function')bindEvents(sec);if(window.__decorateGeneralLandscapeV410)window.__decorateGeneralLandscapeV410(sec);loadLeaveMonth(d);return sec;
  }
  function decorate(){try{if(typeof window.__decorateCalendarFlagsV160==='function')window.__decorateCalendarFlagsV160()}catch(_e){}try{if(typeof window.__psuDecorateTeamCardsV378==='function')window.__psuDecorateTeamCardsV378(root||document)}catch(_e){}}
  function buildAround(base){
@@ -3461,7 +3476,7 @@ body.master-landscape-v324-on #masterLandscapeV324{display:block}
    try{const f=scheduleFocusDateV233();if(f.getFullYear()===base.getFullYear()&&f.getMonth()===base.getMonth())return iso(f)}catch(_e){}
    for(let d=1;d<=7;d++){const x=new Date(base.getFullYear(),base.getMonth(),d,12),w=x.getDay();if(w!==0&&w!==6)return dayIso(base.getFullYear(),base.getMonth(),d)}return key(base)+'-01';
  }
- function scrollInitial(base,sync=false){const apply=()=>{if(!active)return;const ds=targetDateFor(base),el=root&&root.querySelector(`.master-land-day-v324[data-date="${ds}"]`);if(!el)return;const top=Math.max(0,el.getBoundingClientRect().top+scrollY-42);scrollTo(0,top)};if(sync)apply();else requestAnimationFrame(()=>requestAnimationFrame(apply))}
+ function scrollInitial(base,sync=false){const token=++focusTokenV410;const apply=()=>{if(!active||token!==focusTokenV410)return;const ds=targetDateFor(base),el=root&&root.querySelector(`.master-land-day-v324[data-date="${ds}"]`);if(!el)return;const top=Math.max(0,el.getBoundingClientRect().top+scrollY-42);scrollTo(0,top)};if(sync)apply();else requestAnimationFrame(()=>requestAnimationFrame(apply))}
  function prepend(){if(!active||!months||initializing)return;initializing=true;const before=document.documentElement.scrollHeight,y=scrollY;minMonth=shiftMonth(minMonth,-1);months.insertBefore(renderMonth(minMonth),months.firstChild);decorate();requestAnimationFrame(()=>{const delta=document.documentElement.scrollHeight-before;scrollTo(0,y+Math.max(0,delta));initializing=false})}
  function append(){if(!active||!months||initializing)return;initializing=true;maxMonth=shiftMonth(maxMonth,1);months.appendChild(renderMonth(maxMonth));decorate();requestAnimationFrame(()=>{initializing=false})}
  function visibleMonth(){if(!root)return null;const wh=root.querySelector('.master-land-week-v324'),top=(wh?wh.getBoundingClientRect().bottom:38)+10,sections=[...root.querySelectorAll('.master-land-month-v324[data-month]')];for(const sec of sections){const r=sec.getBoundingClientRect();if(r.top<=top&&r.bottom>top)return sec}return sections.find(sec=>sec.getBoundingClientRect().top>top)||sections[sections.length-1]||null}
@@ -3471,10 +3486,30 @@ body.master-landscape-v324-on #masterLandscapeV324{display:block}
    if(active)return;active=true;document.body.classList.add('master-landscape-v324-on');ensureRoot();root.hidden=false;const base=firstOf(scheduleFocusDateV233());viewDate=base;buildAround(base);scrollInitial(base);window.addEventListener('scroll',onScroll,{passive:true});
  }
  function deactivate(){
-   if(!active)return;active=false;window.removeEventListener('scroll',onScroll);document.body.classList.remove('master-landscape-v324-on');if(root)root.hidden=true;try{if(typeof goToday==='function'){goToday(false);return}if(typeof render==='function')render()}catch(_e){}requestAnimationFrame(()=>scrollTo(0,0));
+   if(!active)return;active=false;filterAnchorV410=null;++focusTokenV410;window.removeEventListener('scroll',onScroll);document.body.classList.remove('master-landscape-v324-on');if(root)root.hidden=true;try{if(typeof goToday==='function'){goToday(false);return}if(typeof render==='function')render()}catch(_e){}requestAnimationFrame(()=>scrollTo(0,0));
  }
  function evaluate(){shouldRun()?activate():deactivate()}
- function refresh(){if(!active)return;if(refreshRaf)return;refreshRaf=requestAnimationFrame(()=>{refreshRaf=0;const visible=visibleMonth(),anchor=visible&&visible.dataset.month,oldY=scrollY,oldTop=visible?visible.getBoundingClientRect().top:0,keys=[];months.querySelectorAll('.master-land-month-v324[data-month]').forEach(x=>keys.push(x.dataset.month));months.innerHTML='';keys.forEach(k=>{const m=/^(\d{4})-(\d{2})$/.exec(k);if(m)months.appendChild(renderMonth(new Date(Number(m[1]),Number(m[2])-1,1,12)))});decorate();if(anchor){const sec=months.querySelector(`.master-land-month-v324[data-month="${anchor}"]`);if(sec)scrollBy(0,sec.getBoundingClientRect().top-oldTop);else scrollTo(0,oldY)}})}
+ function captureDayV410(target,filter=false){
+   if(!active||!root)return null;
+   const bar=root.querySelector('.master-land-week-v324'),top=bar?bar.getBoundingClientRect().bottom:42;
+   let el=target&&target.closest&&target.closest('.master-land-day-v324[data-date]');
+   if(!el||!root.contains(el)){const days=[...root.querySelectorAll('.master-land-day-v324[data-date]')];el=days.find(d=>{const r=d.getBoundingClientRect();return r.bottom>top&&r.top<innerHeight})||null}
+   if(!el)return null;const r=el.getBoundingClientRect();return {date:el.dataset.date,top:filter?Math.max(top,r.top):r.top,viewportTop:top,x:window.scrollX||0};
+ }
+ function restoreDayV410(anchor){
+   if(!anchor||!root)return false;const el=root.querySelector(`.master-land-day-v324[data-date="${anchor.date}"]`);if(!el)return false;
+   const r=el.getBoundingClientRect(),height=r.bottom-r.top;const wanted=Math.max(anchor.top,(anchor.viewportTop||0)-Math.max(0,height-1));const delta=r.top-wanted;
+   if(Math.abs(delta)>0.5)scrollTo(anchor.x,Math.max(0,scrollY+delta));return true;
+ }
+ window.__keepLandscapeFilterDateV410=function(target){if(!active||!shouldRun())return false;filterAnchorV410=captureDayV410(target,true);if(!filterAnchorV410)return false;++focusTokenV410;const lock=window.__psuInitialViewportLockV301;if(lock&&lock.stop)lock.stop();return true};
+ function refresh(){if(!active||refreshRaf)return;refreshRaf=requestAnimationFrame(()=>{
+   refreshRaf=0;if(!active)return;
+   const day=filterAnchorV410||captureDayV410(null);filterAnchorV410=null;
+   const visible=visibleMonth(),anchor=visible&&visible.dataset.month,oldY=scrollY,oldTop=visible?visible.getBoundingClientRect().top:0,keys=[];
+   months.querySelectorAll('.master-land-month-v324[data-month]').forEach(x=>keys.push(x.dataset.month));months.innerHTML='';
+   keys.forEach(k=>{const m=/^(\d{4})-(\d{2})$/.exec(k);if(m)months.appendChild(renderMonth(new Date(Number(m[1]),Number(m[2])-1,1,12)))});decorate();
+   if(restoreDayV410(day))return;if(anchor){const sec=months.querySelector(`.master-land-month-v324[data-month="${anchor}"]`);if(sec)scrollBy(0,sec.getBoundingClientRect().top-oldTop);else scrollTo(0,oldY)}
+ })}
  const oldCal=window.renderCalendar;if(typeof oldCal==='function')window.renderCalendar=renderCalendar=function(){const r=oldCal.apply(this,arguments);refresh();return r};
  const bodyObs=new MutationObserver(e=>{if(e.some(x=>x.type==='attributes'&&x.attributeName==='class'))evaluate()});bodyObs.observe(document.body,{attributes:true,attributeFilter:['class']});
  if(window.main)new MutationObserver(e=>{if(e.some(x=>x.attributeName==='data-tab'))evaluate()}).observe(main,{attributes:true,attributeFilter:['data-tab']});
@@ -3482,7 +3517,7 @@ body.master-landscape-v324-on #masterLandscapeV324{display:block}
  window.addEventListener('psu-badge-ready-v314',()=>refresh(),{passive:true});
  window.addEventListener('psu-personal-schedule-v384',()=>refresh(),{passive:true});
  setTimeout(evaluate,0);setTimeout(evaluate,350);setTimeout(evaluate,900);
- window.__focusMasterLandscapeTodayV409=function(sync=false){if(!active||!shouldRun())return false;const focus=scheduleFocusDateV233(),base=firstOf(focus);viewDate=base;if(!root.querySelector(`.master-land-day-v324[data-date="${iso(focus)}"]`))buildAround(base);scrollInitial(base,sync);return true};
+ window.__focusMasterLandscapeTodayV409=function(sync=false){if(!active||!shouldRun())return false;filterAnchorV410=null;const focus=scheduleFocusDateV233(),base=firstOf(focus);viewDate=base;if(!root.querySelector(`.master-land-day-v324[data-date="${iso(focus)}"]`))buildAround(base);scrollInitial(base,sync);return true};
  window.__refreshMasterLandscapeV324=refresh;
 })();
 </script>
@@ -4005,9 +4040,10 @@ html:not(.psu-master-notes-v779) .private-note-btn-v244,html:not(.psu-master-not
 (function(){if(window.__psuRightClickInstalledV403)return;window.__psuRightClickInstalledV403=true;
  let saved=null;window.__psuCalendarOnlyUnitV403='';
  const host=document.getElementById('monthTitle');const clearButton=document.createElement('button');clearButton.type='button';clearButton.className='v403-only-filter';clearButton.hidden=true;
- clearButton.onclick=()=>{window.__psuCalendarOnlyUnitV403='';if(saved){area.value=saved.area;task.value=saved.task;search.value=saved.search}saved=null;clearButton.hidden=true;render()};
+ function keepFilterDateV410(target){if(window.__keepLandscapeFilterDateV410)window.__keepLandscapeFilterDateV410(target)}
+ clearButton.onclick=()=>{keepFilterDateV410(null);window.__psuCalendarOnlyUnitV403='';if(saved){area.value=saved.area;task.value=saved.task;search.value=saved.search}saved=null;clearButton.hidden=true;render()};
  if(host)host.insertAdjacentElement('afterend',clearButton);
- document.addEventListener('contextmenu',ev=>{const card=ev.target&&ev.target.closest&&ev.target.closest('#calendar .event[data-unit],#mobileList .mcard[data-unit],#masterLandscapeV324 .master-land-event-v324[data-unit]');if(!card)return;const u=String(card.dataset.unit||'').trim();if(!u)return;ev.preventDefault();ev.stopPropagation();if(!window.__psuCalendarOnlyUnitV403)saved={area:area.value,task:task.value,search:search.value};window.__psuCalendarOnlyUnitV403=u;area.value='전체 지역';task.value='전체 작업';search.value='';clearButton.hidden=false;clearButton.textContent=`${u} · 전체 일정 보기`;render()},true);
+ document.addEventListener('contextmenu',ev=>{const card=ev.target&&ev.target.closest&&ev.target.closest('#calendar .event[data-unit],#mobileList .mcard[data-unit],#masterLandscapeV324 .master-land-event-v324[data-unit]');if(!card)return;const u=String(card.dataset.unit||'').trim();if(!u)return;ev.preventDefault();ev.stopPropagation();keepFilterDateV410(card);if(!window.__psuCalendarOnlyUnitV403)saved={area:area.value,task:task.value,search:search.value};window.__psuCalendarOnlyUnitV403=u;area.value='전체 지역';task.value='전체 작업';search.value='';clearButton.hidden=false;clearButton.textContent=`${u} · 전체 일정 보기`;render()},true);
  window.__psuRightClickV403={clear:()=>{if(window.__psuCalendarOnlyUnitV403)clearButton.click()},getSelected:()=>window.__psuCalendarOnlyUnitV403};
  // Blank-area hold restores only the existing filter; never writes schedule data.
  function blank(t){return !!(t&&t.closest&&t.closest('#masterLandscapeV324,#mobileList,#calendar')&&!t.closest('.event,.mcard,.master-land-event-v324,button,a,input,select,textarea,label,[role="button"],[contenteditable="true"],.master-land-personal-line-v384,.personal-schedule-v384'))}
