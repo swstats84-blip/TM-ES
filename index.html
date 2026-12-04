@@ -109,7 +109,7 @@ html:not(.psu-web-boot-v247) #psuBootV247{display:none!important}
   html,body,#mobileList,.mobile-list,.dategroup{overflow-anchor:none!important;}
 }
 </style>
-<script id="web-v197-version-source">const WEB_VERSION_V197="웹 v4.10";window.__PSU_WEB_VERSION=WEB_VERSION_V197;</script>
+<script id="web-v197-version-source">const WEB_VERSION_V197="웹 v4.11";window.__PSU_WEB_VERSION=WEB_VERSION_V197;</script>
 <script id="web-v389-progress-canonical-resolver">
 (function(){
  if(window.__webProgressCanonicalResolverV389)return;window.__webProgressCanonicalResolverV389=true;
@@ -811,7 +811,33 @@ prev.onclick=()=>{viewDate=new Date(viewDate.getFullYear(),viewDate.getMonth()-1
  window.__fbMasterUpdateScheduleTaskV354=async function(unit,date,task,sendNotification=false){if(!isMaster())throw new Error('마스터 권한이 필요합니다.');await masterWriteAuthV320();task=String(task||'').trim();if(!task)throw new Error('작업내용을 입력하세요.');const e=(state.scheduleEvents||[]).find(x=>x&&String(x.unit||'')===String(unit)&&String(x.date||'')===String(date));if(!e)throw new Error('선택한 일정을 찾지 못했습니다.');const id=String(e.eventId||'');if(!id)throw new Error('일정 ID가 없습니다.');const old=String(e.task||''),tr=await transactionCanonicalV385('scheduleV2/events/'+id,cur=>{if(!cur)return cur;manual(cur,'task',task);stripScheduleNoteV199(cur);return cur}),saved=tr&&tr.snapshot&&tr.snapshot.val?tr.snapshot.val():Object.assign({},e,{eventId:id,task});e.task=task;await bumpScheduleDeltaV286([saved],[],{});if(old!==task&&sendNotification===true){const actor=String(window.__webAuthInfoV136&&((window.__webAuthInfoV136.displayName||window.__webAuthInfoV136.username))||'마스터');const body=[String(unit||''),String(date||''),`${old||'미입력'} → ${task}`].filter(Boolean).join(' · ');await window.__psuDbRefV355('schedulePushRequests').push({title:'작업내용 변경',body:body.slice(0,300),action:'task-edit',eventId:id,unit:String(unit||''),date:String(date||''),createdAt:new Date().toISOString(),createdBy:actor}).catch(err=>console.info('웹 작업내용 알림 생략/실패',err&&err.message?err.message:err))}return saved};
  window.__fbMasterProgressFieldV187=async function(unit,fields){if(!isMaster())throw new Error('마스터 권한이 필요합니다.');await masterWriteAuthV320();const found=await findProgressChildV316(unit);if(!found||!found.key)throw new Error('작업진행현황 장비를 찾지 못했습니다.');await transactionCanonicalV385('mainState/current/progress/'+found.key,p=>{const next=Object.assign({},found.effective||{});for(const [k,v] of Object.entries(p||{}))if(!Object.prototype.hasOwnProperty.call(next,k)||next[k]===undefined||next[k]===null)next[k]=v;if(fields.special!==undefined){next.memoUnifiedV439=String(fields.special||'').trim();next.memoUnifiedSetV439=true;next.progress=next.memoUnifiedV439;next.scheduleMemoManual='';next.scheduleMemoManualSet=true}if(fields.remaining!==undefined){next.remaining=String(fields.remaining||'').trim();next.remainingAuto=false}if(fields.history!==undefined){const h=String(fields.history||'').trim();if(h)next.scheduleHistoryManual=h;else delete next.scheduleHistoryManual}next.unit=String(unit||'').trim();next._canonicalV760=true;next._canonicalUpdatedAtV760=firebase.database.ServerValue.TIMESTAMP;return next});await set('mainState/current/savedAt',new Date().toISOString());await bump('mainProgress')};
  window.__fbMasterVisibleV187=async function(unit,visible){if(!isMaster())throw new Error('마스터 권한이 필요합니다.');await masterWriteAuthV320();const found=await findProgressChildV316(unit);if(visible&&!found){const e=(state.scheduleEvents||[]).find(e=>e&&String(e.unit||'')===String(unit))||{},row={unit,line:e.line||'',sn:e.sn||'',type:e.type||'',area:e.area||'',workType:e.workType||'',progress:'',remaining:'',docNo:'',_canonicalV760:true,_canonicalUpdatedAtV760:firebase.database.ServerValue.TIMESTAMP},childKey=await nextProgressChildKeyV316();await set('mainState/current/progress/'+childKey,row)}await window.__psuDbRefV355('mainState/current/progressVisibleUnitsV445').transaction(raw=>{const arr=fbStringsV189(raw).filter(x=>x!==unit);if(visible)arr.push(unit);return [...new Set(arr)]});await window.__psuDbRefV355('mainState/current/deletedProgressUnits').transaction(raw=>{raw=(raw&&typeof raw==='object'&&!Array.isArray(raw))?raw:{};if(visible)delete raw[unit];else raw[unit]={deletedAt:new Date().toISOString(),source:'web-master-direct'};return raw});await window.__psuDbRefV355('mainState/current/progressManualIncludeUnits').transaction(raw=>{raw=(raw&&typeof raw==='object'&&!Array.isArray(raw))?raw:{};if(visible)raw[unit]={addedAt:new Date().toISOString(),source:'web-master-direct'};else delete raw[unit];return raw});await Promise.all([set('mainState/current/progressListInitializedV558',true),set('mainState/current/savedAt',new Date().toISOString())]);await Promise.all([bump('progressList'),bump('mainProgress')])};
- window.__fbMasterUpdateEquipmentV187=async function(oldUnit,date,fields){if(!isMaster())throw new Error('마스터 권한이 필요합니다.');await masterWriteAuthV320();const selected=(state.scheduleEvents||[]).find(e=>e&&String(e.unit||'')===String(oldUnit)&&(!date||String(e.date||'')===String(date)))||(state.scheduleEvents||[]).find(e=>e&&String(e.unit||'')===String(oldUnit));if(!selected)throw new Error('장비의 스케줄 정보를 찾지 못했습니다.');const src=String(selected.sourceUnit||selected.unit||oldUnit),nu=String(fields.unit||oldUnit).trim();if(!nu)throw new Error('장비 호기는 비워둘 수 없습니다.');const targets=(state.scheduleEvents||[]).filter(e=>e&&String(e.sourceUnit||e.unit||'')===src&&String(e.eventId||'')).map(e=>({id:String(e.eventId),date:String(e.date||'')}));if(!targets.length)throw new Error('수정할 일정 ID를 찾지 못했습니다.');const savedEvents=[];for(const t of targets){const tr=await transactionCanonicalV385('scheduleV2/events/'+t.id,e=>{if(!e)return e;['line','sn','unit','type','workType'].forEach(f=>manual(e,f,String(fields[f]??e[f]??'').trim()));if(t.date===String(date)){if(fields.vendor!==undefined)manual(e,'vendor',String(fields.vendor||'').toUpperCase());if(fields.task!==undefined)manual(e,'task',String(fields.task||'').trim())}e.area=String(fields.area??e.area??'').trim();e.sourceUnit=e.sourceUnit||src;stripScheduleNoteV199(e);return e});const sv=tr&&tr.snapshot&&tr.snapshot.val?tr.snapshot.val():null;if(sv)savedEvents.push(sv)}let found=await findProgressChildV316(oldUnit);if(!found&&nu!==String(oldUnit))found=await findProgressChildV316(nu);if(found&&found.key){await transactionCanonicalV385('mainState/current/progress/'+found.key,p=>{const next=Object.assign({},found.effective||{});for(const [k,v] of Object.entries(p||{}))if(!Object.prototype.hasOwnProperty.call(next,k)||next[k]===undefined||next[k]===null)next[k]=v;Object.assign(next,{area:String(fields.area||''),line:String(fields.line||''),sn:String(fields.sn||''),unit:nu,type:String(fields.type||''),workType:String(fields.workType||''),_canonicalV760:true,_canonicalUpdatedAtV760:firebase.database.ServerValue.TIMESTAMP});if(fields.docNo!==undefined){next.docNo=String(fields.docNo||'').trim();next.docStatus=next.docNo?'found':'pending'}return next})}else{const e=selected||{},row={area:String(fields.area||e.area||''),line:String(fields.line||e.line||''),sn:String(fields.sn||e.sn||''),unit:nu,type:String(fields.type||e.type||''),workType:String(fields.workType||e.workType||''),docNo:String(fields.docNo||''),docStatus:fields.docNo?'found':'pending',_canonicalV760:true,_canonicalUpdatedAtV760:firebase.database.ServerValue.TIMESTAMP},childKey=await nextProgressChildKeyV316();await set('mainState/current/progress/'+childKey,row)}if(nu!==String(oldUnit)){await window.__psuDbRefV355('mainState/current/progressVisibleUnitsV445').transaction(raw=>fbStringsV189(raw).map(x=>x===String(oldUnit)?nu:x))}await set('mainState/current/savedAt',new Date().toISOString());await Promise.all([bump('mainProgress'),bumpScheduleDeltaV286(savedEvents,[],{}),bump('progressList')]);if(fields.note!==undefined)await window.__fbMasterUpdateProgressInfoV187(nu,date,String(fields.task||selected.task||''),String(fields.note||''));return {unit:nu}};
+ // SYNC_MASTER_SCHEDULE_TARGETS_BEGIN
+ function masterScheduleTargetsVSync12(bySource,byUnit,src){
+  const targets=new Map();
+  for(const rows of [bySource,byUnit]){
+   if(rows===null)continue;
+   if(!rows||typeof rows!=='object'||Array.isArray(rows))throw new Error('장비 일정 원본 응답 오류');
+   for(const [id,row] of Object.entries(rows)){
+    if(!row||typeof row!=='object'||Array.isArray(row))throw new Error('장비 일정 원본 응답 오류');
+    if(String(row.sourceUnit||row.unit||'')!==src)continue;
+    if(!id||Array.from(id).some(ch=>'.#$[]/'.includes(ch)||ch.charCodeAt(0)<32||ch.charCodeAt(0)===127)||(row.eventId&&String(row.eventId)!==id))throw new Error('장비 일정 ID 불일치');
+    if(targets.has(id)&&targets.get(id).date!==String(row.date||''))throw new Error('장비 일정 조회 중 변경됨');
+    targets.set(id,{id,date:String(row.date||'')});
+   }
+  }
+  return [...targets.values()]
+ }
+ async function readMasterScheduleTargetsVSync12(src,selectedId){
+  const transport=window.__psuHybridTransportV368,f=window.__fbDirectV187;if(!transport||!f||typeof f.readFreshQuery!=='function')throw new Error('장비 일정 최신 확인 경로 준비 중');
+  await transport.waitReady();const epoch=transport.status().generation;
+  const [bySource,byUnit]=await Promise.all(['sourceUnit','unit'].map(orderBy=>f.readFreshQuery('scheduleV2/events',{orderBy,equalToSet:true,equalTo:src})));
+  if(transport.status().generation!==epoch)throw new Error('장비 일정 조회 경로 변경 · 재시도 필요');
+  const targets=masterScheduleTargetsVSync12(bySource,byUnit,src);
+  if(!selectedId||!targets.some(t=>t.id===selectedId))throw new Error('선택한 일정이 변경되었습니다. 다시 확인해 주세요.');
+  return targets
+ }
+ // SYNC_MASTER_SCHEDULE_TARGETS_END
+ window.__fbMasterUpdateEquipmentV187=async function(oldUnit,date,fields){if(!isMaster())throw new Error('마스터 권한이 필요합니다.');await masterWriteAuthV320();const selected=(state.scheduleEvents||[]).find(e=>e&&String(e.unit||'')===String(oldUnit)&&(!date||String(e.date||'')===String(date)))||(state.scheduleEvents||[]).find(e=>e&&String(e.unit||'')===String(oldUnit));if(!selected)throw new Error('장비의 스케줄 정보를 찾지 못했습니다.');const src=String(selected.sourceUnit||selected.unit||oldUnit),nu=String(fields.unit||oldUnit).trim();if(!nu)throw new Error('장비 호기는 비워둘 수 없습니다.');const targets=await readMasterScheduleTargetsVSync12(src,String(selected.eventId||''));if(!targets.length)throw new Error('수정할 일정 ID를 찾지 못했습니다.');const savedEvents=[];for(const t of targets){const tr=await transactionCanonicalV385('scheduleV2/events/'+t.id,e=>{if(!e)return e;if(String(e.sourceUnit||e.unit||'')!==src)throw new Error('수정 대상 일정 변경 · 재확인 필요');['line','sn','unit','type','workType'].forEach(f=>manual(e,f,String(fields[f]??e[f]??'').trim()));if(t.date===String(date)){if(fields.vendor!==undefined)manual(e,'vendor',String(fields.vendor||'').toUpperCase());if(fields.task!==undefined)manual(e,'task',String(fields.task||'').trim())}e.area=String(fields.area??e.area??'').trim();e.sourceUnit=e.sourceUnit||src;stripScheduleNoteV199(e);return e});const sv=tr&&tr.snapshot&&tr.snapshot.val?tr.snapshot.val():null;if(!tr||tr.committed!==true||!sv)throw new Error('장비 일정 저장 결과 확인 필요');savedEvents.push(sv)}let found=await findProgressChildV316(oldUnit);if(!found&&nu!==String(oldUnit))found=await findProgressChildV316(nu);if(found&&found.key){await transactionCanonicalV385('mainState/current/progress/'+found.key,p=>{const next=Object.assign({},found.effective||{});for(const [k,v] of Object.entries(p||{}))if(!Object.prototype.hasOwnProperty.call(next,k)||next[k]===undefined||next[k]===null)next[k]=v;Object.assign(next,{area:String(fields.area||''),line:String(fields.line||''),sn:String(fields.sn||''),unit:nu,type:String(fields.type||''),workType:String(fields.workType||''),_canonicalV760:true,_canonicalUpdatedAtV760:firebase.database.ServerValue.TIMESTAMP});if(fields.docNo!==undefined){next.docNo=String(fields.docNo||'').trim();next.docStatus=next.docNo?'found':'pending'}return next})}else{const e=selected||{},row={area:String(fields.area||e.area||''),line:String(fields.line||e.line||''),sn:String(fields.sn||e.sn||''),unit:nu,type:String(fields.type||e.type||''),workType:String(fields.workType||e.workType||''),docNo:String(fields.docNo||''),docStatus:fields.docNo?'found':'pending',_canonicalV760:true,_canonicalUpdatedAtV760:firebase.database.ServerValue.TIMESTAMP},childKey=await nextProgressChildKeyV316();await set('mainState/current/progress/'+childKey,row)}if(nu!==String(oldUnit)){await window.__psuDbRefV355('mainState/current/progressVisibleUnitsV445').transaction(raw=>fbStringsV189(raw).map(x=>x===String(oldUnit)?nu:x))}await set('mainState/current/savedAt',new Date().toISOString());await Promise.all([bump('mainProgress'),bumpScheduleDeltaV286(savedEvents,[],{}),bump('progressList')]);if(fields.note!==undefined)await window.__fbMasterUpdateProgressInfoV187(nu,date,String(fields.task||selected.task||''),String(fields.note||''));return {unit:nu}};
  // v3.92: 마스터 Direct mutation도 성공한 최상위 작업 1건만 공통 활동기록으로 남긴다.
  // 장비정보 수정처럼 내부에서 다른 mutation 함수를 호출하는 경우 depth로 중복 기록을 막는다.
  function wrapMasterAuditV392(name,metaFn){
@@ -834,7 +860,7 @@ prev.onclick=()=>{viewDate=new Date(viewDate.getFullYear(),viewDate.getMonth()-1
 
 })();
 </script>
-<script src="./hybrid.js?v=3.89"></script>
+<script src="./hybrid.js?v=4.11"></script>
 <script id="web-v298-auth-prewarm-script">
 (function(){
   if(window.__psuAuthPrewarmStartedV298)return;
@@ -2559,12 +2585,70 @@ body.general-mode #plist .private-note-btn-v244{display:none!important}
  async function idbGetV370(key){const db=await cacheDBV370();return await new Promise((resolve,reject)=>{const tx=db.transaction('families','readonly'),q=tx.objectStore('families').get(key);q.onsuccess=()=>resolve(q.result||null);q.onerror=()=>reject(q.error||new Error('IndexedDB read 실패'))})}
  async function idbPutV370(key,value){const db=await cacheDBV370();await new Promise((resolve,reject)=>{const tx=db.transaction('families','readwrite');tx.objectStore('families').put(value,key);tx.oncomplete=()=>resolve();tx.onerror=()=>reject(tx.error||new Error('IndexedDB write 실패'));tx.onabort=()=>reject(tx.error||new Error('IndexedDB write 중단'))})}
  async function idbDeleteV370(key){const db=await cacheDBV370();await new Promise((resolve,reject)=>{const tx=db.transaction('families','readwrite');tx.objectStore('families').delete(key);tx.oncomplete=()=>resolve();tx.onerror=()=>reject(tx.error||new Error('IndexedDB delete 실패'));tx.onabort=()=>reject(tx.error||new Error('IndexedDB delete 중단'))})}
+ // SYNC_INITIAL_SCHEDULE_SCOPE_BEGIN
+ function scheduleLowerBoundVSync12(now=Date.now()){
+  const kst=new Date(now+9*3600000),day=kst.getUTCDate(),month=new Date(Date.UTC(kst.getUTCFullYear(),kst.getUTCMonth()-6,1));
+  const last=new Date(Date.UTC(month.getUTCFullYear(),month.getUTCMonth()+1,0)).getUTCDate();
+  month.setUTCDate(Math.min(day,last));return month.toISOString().slice(0,10)
+ }
+ function scopedScheduleVSync12(data,lower){
+  if(data===null)return data;
+  if(!data||typeof data!=='object'||Array.isArray(data))throw new Error('초기 일정 범위 응답 오류');
+  for(const [id,row] of Object.entries(data)){if(!id||!row||typeof row!=='object'||Array.isArray(row)||typeof row.date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(row.date)||row.date<lower)throw new Error('초기 일정 범위 응답 오류')}
+  return data
+ }
+ function useInitialScheduleScopeVSync12(name,allowed,hasHistory,force){return name==='schedule'&&allowed===true&&hasHistory===false&&!force}
+ // SYNC_INITIAL_SCHEDULE_SCOPE_END
+ // SYNC_CACHE_FALLBACK_BEGIN
+ const cacheSequenceVSync8=Object.create(null),cachePrimaryReadableVSync11=Object.create(null),emptyScheduleCacheVSync12=Object.create(null);
+ function validFamilyCacheVSync8(x){
+  if(!x||typeof x!=='object'||Array.isArray(x)||!String(x.revision||'')||!own(x,'data')||(x.data!==null&&(!x.data||typeof x.data!=='object')))return false;
+  if(Number(x.deltaMode)!==1)return true;
+  return Number.isSafeInteger(x.deltaTick)&&x.deltaTick>=0&&Number.isSafeInteger(x.deltaAt)&&x.deltaAt>=0;
+ }
+ function cacheSequenceOfVSync8(x){return x&&Number.isSafeInteger(x.commitSeqVSync8)&&x.commitSeqVSync8>0?x.commitSeqVSync8:0}
+ function preferFamilyCacheVSync8(primary,fallback){
+  if(!validFamilyCacheVSync8(primary))return validFamilyCacheVSync8(fallback)?fallback:null;
+  if(!validFamilyCacheVSync8(fallback))return primary;
+  const a=Number(primary.deltaMode)===1,b=Number(fallback.deltaMode)===1;
+  if(a!==b)return a?primary:fallback;
+  if(a&&primary.deltaTick!==fallback.deltaTick)return primary.deltaTick>fallback.deltaTick?primary:fallback;
+  const p=cacheSequenceOfVSync8(primary),f=cacheSequenceOfVSync8(fallback);
+  if(p!==f)return p>f?primary:fallback;
+  // Legacy same-tick cache records have no local sequence. Time is only a local tie-breaker, not a server cursor.
+  if(!p&&!f&&Number(fallback.at||0)>Number(primary.at||0))return fallback;
+  return primary;
+ }
+ function readLocalFamilyVSync8(key){let raw=null,known=false;try{raw=localStorage.getItem(key);known=true;return {raw,known,value:JSON.parse(raw||'null')}}catch(_e){return {raw,known,value:null}}}
+ function clearLocalFamilyVSync8(key,raw){try{if(raw!==null&&localStorage.getItem(key)===raw)localStorage.removeItem(key)}catch(_e){}}
  async function cacheRead(def){
-  try{const x=await idbGetV370(def.cache);if(x&&typeof x==='object'&&String(x.revision||'')&&own(x,'data'))return x}catch(e){console.warn('revision family IndexedDB 읽기 실패',def.path,e)}
-  for(const key of [def.cache,...(def.legacy||[])]){try{const old=JSON.parse(localStorage.getItem(key)||'null');if(old&&typeof old==='object'&&String(old.revision||'')&&own(old,'data')){try{await idbPutV370(def.cache,old)}catch(_e){}return old}}catch(_e){}}
+  let primary=null,readable=false;
+  try{primary=await idbGetV370(def.cache);readable=true}catch(e){console.warn('revision family IndexedDB 읽기 실패',def.path,e)}
+  cachePrimaryReadableVSync11[def.cache]=readable;
+  const stable=readLocalFamilyVSync8(def.cache);
+  cacheSequenceVSync8[def.cache]=Math.max(cacheSequenceVSync8[def.cache]||0,cacheSequenceOfVSync8(primary),cacheSequenceOfVSync8(stable.value));
+  emptyScheduleCacheVSync12[def.cache]=false;
+  const selected=preferFamilyCacheVSync8(primary,stable.value);
+  if(selected){
+   if(readable&&selected===stable.value){try{await idbPutV370(def.cache,selected);clearLocalFamilyVSync8(def.cache,stable.raw)}catch(_e){}}
+   return selected
+  }
+  let legacyAbsent=true;for(const key of def.legacy||[]){const legacy=readLocalFamilyVSync8(key),old=legacy.value;if(!legacy.known||legacy.raw!==null)legacyAbsent=false;if(validFamilyCacheVSync8(old)){cacheSequenceVSync8[def.cache]=Math.max(cacheSequenceVSync8[def.cache]||0,cacheSequenceOfVSync8(old));if(readable)try{await idbPutV370(def.cache,old)}catch(_e){}return old}}
+  emptyScheduleCacheVSync12[def.cache]=readable&&primary===null&&stable.known&&stable.raw===null&&legacyAbsent;
   return null
  }
- async function cacheWrite(def,revision,data,deltaMode=0,deltaTick=0,deltaAt=0){const rec={revision:String(revision||''),deltaMode:Number(deltaMode)||0,deltaTick:Number(deltaTick)||0,deltaAt:Number(deltaAt)||0,data:data===undefined?null:data,at:Date.now()};try{await idbPutV370(def.cache,rec);return}catch(e){console.warn('revision family IndexedDB 저장 실패 · localStorage fallback',def.path,e)}try{localStorage.setItem(def.cache,JSON.stringify(rec))}catch(e){throw new Error('revision family 영구 캐시 저장 실패: '+(e&&e.message?e.message:String(e)))}}
+ async function cacheWrite(def,revision,data,deltaMode=0,deltaTick=0,deltaAt=0){
+  let primary=null,primaryReadable=cachePrimaryReadableVSync11[def.cache]===true;
+  if(!primaryReadable){try{primary=await idbGetV370(def.cache);primaryReadable=true;cachePrimaryReadableVSync11[def.cache]=true}catch(_e){cachePrimaryReadableVSync11[def.cache]=false}}
+  const stable=readLocalFamilyVSync8(def.cache),seq=Math.max(cacheSequenceVSync8[def.cache]||0,cacheSequenceOfVSync8(stable.value),cacheSequenceOfVSync8(primary))+1;
+  if(!Number.isSafeInteger(seq))throw new Error('revision family 캐시 저장 순번 오류');
+  const rec={revision:String(revision||''),deltaMode:Number(deltaMode)||0,deltaTick:Number(deltaTick)||0,deltaAt:Number(deltaAt)||0,data:data===undefined?null:data,at:Date.now(),commitSeqVSync8:seq};
+  if(!validFamilyCacheVSync8(rec))throw new Error('revision family 캐시 형식 오류');
+  for(const previous of [primary,stable.value])if(validFamilyCacheVSync8(previous)&&Number(previous.deltaMode)===1&&(Number(rec.deltaMode)!==1||previous.deltaTick>rec.deltaTick))throw new Error('이전 동기화 캐시 저장 거부');
+  if(primaryReadable)try{await idbPutV370(def.cache,rec);cacheSequenceVSync8[def.cache]=seq;clearLocalFamilyVSync8(def.cache,stable.raw);return}catch(e){cachePrimaryReadableVSync11[def.cache]=false;console.warn('revision family IndexedDB 저장 실패 · localStorage fallback',def.path,e)}
+  try{localStorage.setItem(def.cache,JSON.stringify(rec));cacheSequenceVSync8[def.cache]=seq}catch(e){throw new Error('revision family 영구 캐시 저장 실패: '+(e&&e.message?e.message:String(e)))}
+ }
+ // SYNC_CACHE_FALLBACK_END
  async function apply(def,data){const r=def.apply(collection(data));if(r&&typeof r.then==='function')await r;return true}
  let bootHydrationV373=null,bootHydratedV373=false;
  async function hydratePersistedFamiliesV373(){
@@ -2584,14 +2668,150 @@ body.general-mode #plist .private-note-btn-v244{display:none!important}
  async function ensureDeltaTicks(force=false){if(seenDeltaTicks&&!force)return Object.assign({},seenDeltaTicks);if(deltaLoad)return Object.assign({},await deltaLoad);deltaLoad=(async()=>{const f=await fb(),r=await f.readFresh('meta/deltaTicks');return Object.assign({},obj(r))})().finally(()=>deltaLoad=null);seenDeltaTicks=Object.assign({},await deltaLoad);return Object.assign({},seenDeltaTicks)}
  async function read(def){const f=await fb();return await f.readFresh(def.path)}
  async function readRecord(def,id){const f=await fb();return await f.readFresh(def.path+'/'+String(id))}
- async function queryDelta(def,fromAt,latestOnly=false){await fb();let r=window.__psuDbRefV355('meta/deltaChanges/'+def.name).orderByChild('at');if(latestOnly)r=r.limitToLast(1);else r=r.startAt(Math.max(0,Number(fromAt)||0));const s=await r.once('value');return obj(s&&s.val?s.val():{})}
+ async function queryDelta(def,fromAt,latestOnly=false){const f=await fb();if(typeof f.readFreshQuery!=='function')throw new Error('최신 변경 이력 조회 경로 준비 중');const q=latestOnly?{orderBy:'at',limitLast:1}:{orderBy:'at',startAtSet:true,startAt:Math.max(0,Number(fromAt)||0)},data=await f.readFreshQuery('meta/deltaChanges/'+def.name,q);if(data!==null&&(!data||typeof data!=='object'||Array.isArray(data)))throw new Error('변경 이력 응답 형식 오류');return data}
  const deltaMarkerWaitV379=ms=>new Promise(r=>setTimeout(r,ms));
- function strictDeltaMarkersV380(markers,fromAt){const out={},cursor=Math.max(0,Number(fromAt)||0);Object.entries(obj(markers)).forEach(([k,m])=>{const at=Number(m&&m.at);if(Number.isFinite(at)&&at>cursor)out[k]=m});return out}
+ // SYNC_MARKER_BOUNDARY_BEGIN
+ function inclusiveDeltaMarkersVSync4(markers,fromAt){
+  if(markers===null)return {};
+  if(!markers||typeof markers!=='object'||Array.isArray(markers))throw new Error('변경 이력 응답 형식 오류');
+  const cursor=Number(fromAt);if(!Number.isSafeInteger(cursor)||cursor<0)throw new Error('변경 이력 완료 지점 오류');
+  const out=Object.create(null);
+  for(const [k,m] of Object.entries(markers)){
+   if(!m||typeof m!=='object'||Array.isArray(m)||typeof m.id!=='string'||!m.id.trim()||m.id!==m.id.trim()||Array.from(m.id).some(ch=>'.#$[]/'.includes(ch)||ch.charCodeAt(0)<32||ch.charCodeAt(0)===127)||typeof m.at!=='number'||!Number.isSafeInteger(m.at)||m.at<=0)throw new Error('변경 이력 레코드 형식 오류');
+   // A server timestamp is not a unique sequence. Re-read boundary IDs on a changed tick.
+   if(m.at>=cursor)out[k]=m;
+  }
+  return out
+ }
+ // SYNC_MARKER_BOUNDARY_END
+ function strictDeltaMarkersV380(markers,fromAt){return inclusiveDeltaMarkersVSync4(markers,fromAt)}
  async function queryDeltaReadyV380(def,fromAt){let x={};for(const ms of [0,35,70,140,280]){if(ms)await deltaMarkerWaitV379(ms);x=strictDeltaMarkersV380(await queryDelta(def,fromAt,false),fromAt);if(Object.keys(x).length)return x}return x}
- async function latestDeltaAt(def){const x=await queryDelta(def,0,true);let at=0;Object.values(x).forEach(m=>{const n=Number(m&&m.at);if(Number.isFinite(n)&&n>at)at=n});return at}
+ async function latestDeltaAt(def){const x=inclusiveDeltaMarkersVSync4(await queryDelta(def,0,true),0);let at=0;Object.values(x).forEach(m=>{const n=Number(m&&m.at);if(Number.isFinite(n)&&n>at)at=n});return at}
  function mergeRecord(data,id,value){if(Array.isArray(data)){const next=data.slice(),k=String(id),n=/^(0|[1-9]\d*)$/.test(k)?Number(k):-1;if(n>=0){if(value===null||value===undefined)next[n]=null;else next[n]=value;return next}const out={};next.forEach((v,i)=>{if(v!==null&&v!==undefined)out[String(i)]=v});if(value===null||value===undefined)delete out[k];else out[k]=value;return out}const next=Object.assign({},obj(data));if(value===null||value===undefined)delete next[id];else next[id]=value;return next}
+
+ // SYNC_LONG_GAP_BEGIN
+ // A cost heuristic, not a traffic quota or a proof of server freshness.
+ // Only a dense set of known, cached records can justify a whole-family read.
+ function denseDeltaPlanVSync15(data,ids,allowFull){
+  if(!allowFull||!data||typeof data!=='object'||!ids||ids.size<128)return false;
+  const keys=Object.keys(data).filter(k=>data[k]!==null&&data[k]!==undefined);
+  if(keys.length<128)return false;
+  let known=0,changedBytes=0,totalBytes=0;
+  try{
+   const encoder=new TextEncoder();
+   for(const k of keys){
+    const bytes=encoder.encode(JSON.stringify(k)+':'+JSON.stringify(data[k])).length;
+    totalBytes+=bytes;
+    if(ids.has(k)){known++;changedBytes+=bytes}
+   }
+  }catch(_e){return false}
+  // Sparse/unknown/new-only changes remain child deltas. A minimum count
+  // and conservative 80% density avoid full reads for ordinary edits.
+  return known>=128&&known>=keys.length*0.8&&known>=ids.size*0.8&&totalBytes>0&&changedBytes>=totalBytes*0.8
+ }
+ function validatedFamilySnapshotVSync15(raw){
+  if(raw===null)return raw;
+  if(!raw||typeof raw!=='object')throw new Error('업무 원본 응답 형식 오류');
+  for(const row of Object.values(raw))if(row!==null&&(!row||typeof row!=='object'||Array.isArray(row)))throw new Error('업무 원본 레코드 형식 오류');
+  return raw
+ }
+ // SYNC_LONG_GAP_END
+ // SYNC_LATENCY_METRICS_BEGIN
+ // Local-only diagnostics: signal observation -> canonical apply + durable family
+ // cache completion. No record IDs, values, credentials, disk writes or requests.
+ function createSyncLatencyMetricsVSync26(now=()=>typeof performance!=='undefined'&&typeof performance.now==='function'?performance.now():Date.now()){
+  const names=['schedule','memos','pending','progressInfo','mainProgress'],slots=Object.create(null),limit=128;
+  let route=null;
+  for(const name of names)slots[name]={seen:null,pending:null,samples:[],completed:0,abandoned:0,invalid:0,alreadyCurrent:0};
+  const valid=n=>typeof n==='number'&&Number.isSafeInteger(n)&&n>=0;
+  function observe(ticks,epoch){
+   if(!valid(epoch)||route!==null&&epoch<route)return;
+   if(route!==epoch){for(const name of names){const s=slots[name];if(s.pending)s.abandoned++;s.pending=null;s.seen=null}route=epoch}
+   for(const name of names){
+    const tick=ticks&&ticks[name],s=slots[name];if(!valid(tick))continue;
+    if(s.seen===null){s.seen=tick;continue}
+    if(tick<=s.seen)continue;
+    s.seen=tick;
+    if(s.pending)s.pending.tick=tick;
+    else s.pending={tick,start:now()};
+   }
+  }
+  function finish(name,tick,epoch){
+   const s=slots[name];if(!s||!valid(tick)||epoch!==route||!s.pending||tick<s.pending.tick)return;
+   const elapsed=now()-s.pending.start;s.pending=null;
+   if(!Number.isFinite(elapsed)||elapsed<0){s.invalid++;return}
+   s.completed++;s.samples.push(elapsed);if(s.samples.length>limit)s.samples.shift();
+  }
+  function settleCurrent(name,tick,epoch){
+   const s=slots[name];if(!s||!valid(tick)||epoch!==route||!s.pending||tick<s.pending.tick)return;
+   s.pending=null;s.alreadyCurrent++;
+  }
+  function snapshot(){
+   const families={};
+   for(const name of names){
+    const s=slots[name],a=s.samples.slice().sort((x,y)=>x-y);
+    const percentile=p=>a.length?Math.round(a[Math.max(0,Math.ceil(a.length*p)-1)]*10)/10:null;
+    families[name]={completed:s.completed,sampled:a.length,pending:!!s.pending,abandoned:s.abandoned,invalid:s.invalid,alreadyCurrent:s.alreadyCurrent,medianMs:percentile(.5),p95Ms:percentile(.95),maxMs:percentile(1)};
+   }
+   return {scope:'signal-to-durable-cache',sampleLimitPerFamily:limit,families};
+  }
+  return {observe,finish,settleCurrent,snapshot};
+ }
+ const syncLatencyVSync26=createSyncLatencyMetricsVSync26();
+ // SYNC_LATENCY_METRICS_END
+ // SYNC_RECORD_BATCH_BEGIN: same bounded reader in all three clients.
+ const recordBatchLimitVSync1=6,recordFamilyLimitVSync1=4,recordWaitersVSync1=[];
+ let recordActiveVSync1=0;
+ const recordMetricsVSync1={batches:0,reads:0,failedBatches:0,maxActive:0,elapsedMs:0};
+ async function recordSlotVSync1(fn){
+  if(recordActiveVSync1>=recordBatchLimitVSync1)await new Promise(resolve=>recordWaitersVSync1.push(resolve));
+  else recordActiveVSync1++;
+  recordMetricsVSync1.maxActive=Math.max(recordMetricsVSync1.maxActive,recordActiveVSync1);
+  try{return await fn()}finally{if(recordWaitersVSync1.length)recordWaitersVSync1.shift()();else recordActiveVSync1--}
+ }
+ async function readRecordBatchVSync1(def,ids){
+  const keys=[...new Set(ids)],results=new Array(keys.length),started=Date.now();let pos=0,failed=false,error;
+  recordMetricsVSync1.batches++;
+  async function worker(){
+   while(!failed&&pos<keys.length){const i=pos++,id=keys[i];try{await recordSlotVSync1(async()=>{
+    if(failed)return;
+    recordMetricsVSync1.reads++;
+    const value=await readRecord(def,id);
+    if(value===undefined)throw new Error('변경 레코드 응답 없음');
+    results[i]=[id,value];
+   })}catch(e){if(!failed){failed=true;error=e}}}
+  }
+  await Promise.all(Array.from({length:Math.min(recordFamilyLimitVSync1,keys.length)},worker));
+  recordMetricsVSync1.elapsedMs+=Math.max(0,Date.now()-started);
+  if(failed){recordMetricsVSync1.failedBatches++;throw error||new Error('변경 레코드 조회 실패')}
+  return results
+ }
+ function mergeRecordBatchVSync1(data,rows){
+  let next=Array.isArray(data)?data.slice():{...obj(data)};
+  const put=(key,value)=>{if(value===null||value===undefined)delete next[key];else Object.defineProperty(next,key,{value,writable:true,enumerable:true,configurable:true})};
+  for(const [id,value] of rows){
+   const k=String(id),n=/^(0|[1-9]\d*)$/.test(k)?Number(k):-1;
+   if(Array.isArray(next)){
+    if(Number.isSafeInteger(n)&&n>=0&&n<4294967295){next[n]=value===null||value===undefined?null:value;continue}
+    const mapped={};next.forEach((v,i)=>{if(v!==null&&v!==undefined)mapped[String(i)]=v});next=mapped
+   }
+   put(k,value)
+  }
+  return next
+ }
+ // SYNC_RECORD_BATCH_END
+ // SYNC_WEB_FAMILY_EPOCH_BEGIN
+ function familyRouteEpochVSync10(){const transport=window.__psuHybridTransportV368;const status=transport&&transport.status();return status&&status.mode!=='WAIT'&&Number.isSafeInteger(status.generation)?status.generation:null}
+ function assertFamilyRouteVSync10(epoch){if(epoch===null||familyRouteEpochVSync10()!==epoch)throw new Error('동기화 경로 변경 · 최신 데이터 재조회 필요')}
+ async function readyFamilyRouteVSync10(){const transport=window.__psuHybridTransportV368;if(!transport)throw new Error('동기화 경로 준비 중');await transport.waitReady();const epoch=familyRouteEpochVSync10();assertFamilyRouteVSync10(epoch);return epoch}
+ // SYNC_WEB_FAMILY_EPOCH_END
+ // SYNC_FAMILY_QUEUE_BEGIN
+ let familyCommitTailVSync3=Promise.resolve();
+ function familyWorkVSync3(fn){const next=familyCommitTailVSync3.then(fn,fn);familyCommitTailVSync3=next.catch(()=>{});return next}
+ // SYNC_FAMILY_QUEUE_END
  function canonicalRecordTargetV381(path){const p=String(path||'').replace(/^\/+|\/+$/g,''),rules=[['schedule','scheduleV2/events/'],['memos','memos/'],['pending','pending/'],['progressInfo','progressInfo/'],['mainProgress','mainState/current/progress/']];for(const [name,prefix] of rules){if(!p.startsWith(prefix))continue;const id=p.slice(prefix.length);if(id&&!id.includes('/'))return {name,id}}return null}
- async function canonicalWriteCommittedV381(path,value,mode='set'){await waitBootHydrationV373();const target=canonicalRecordTargetV381(path);if(!target)return false;const def=defs[target.name];if(!def)return false;let rec=null;try{rec=await cacheRead(def)}catch(_e){}if(!rec||!own(rec,'data'))return false;const current=collection(rec.data),prev=!Array.isArray(current)?obj(current)[target.id]:current[Number(target.id)],nextValue=mode==='delete'?null:(mode==='update'&&prev&&typeof prev==='object'&&!Array.isArray(prev)&&value&&typeof value==='object'&&!Array.isArray(value)?Object.assign({},prev,value):value),data=mergeRecord(current,target.id,nextValue);let cacheErr=null;try{await cacheWrite(def,String(rec.revision||''),data,Number(rec.deltaMode)||0,Number(rec.deltaTick)||0,Number(rec.deltaAt)||0)}catch(e){cacheErr=e}const c=coord();if(c)c.begin();try{await apply(def,data);if(c&&typeof c.markDirty==='function')c.markDirty(target.name)}finally{if(c)c.end()}if(cacheErr)throw cacheErr;return true}
+ function canonicalWriteCommittedV381(path,value,mode='set'){return familyWorkVSync3(()=>canonicalWriteCommittedNowVSync3(path,value,mode))}
+ async function canonicalWriteCommittedNowVSync3(path,value,mode='set'){await waitBootHydrationV373();const target=canonicalRecordTargetV381(path);if(!target)return false;const def=defs[target.name];if(!def)return false;let rec=null;try{rec=await cacheRead(def)}catch(_e){}if(!rec||!own(rec,'data'))return false;const current=collection(rec.data),prev=!Array.isArray(current)?obj(current)[target.id]:current[Number(target.id)],nextValue=mode==='delete'?null:(mode==='update'&&prev&&typeof prev==='object'&&!Array.isArray(prev)&&value&&typeof value==='object'&&!Array.isArray(value)?Object.assign({},prev,value):value),data=mergeRecord(current,target.id,nextValue);let cacheErr=null;try{await cacheWrite(def,String(rec.revision||''),data,Number(rec.deltaMode)||0,Number(rec.deltaTick)||0,Number(rec.deltaAt)||0)}catch(e){cacheErr=e}const c=coord();if(c)c.begin();try{await apply(def,data);if(c&&typeof c.markDirty==='function')c.markDirty(target.name)}finally{if(c)c.end()}if(cacheErr)throw cacheErr;return true}
  window.__psuCanonicalWriteCommittedV381=canonicalWriteCommittedV381;
  function coord(){return window.__psuFamilyStateV372||null}
  function markHydrated(name,revision,source){const c=coord();if(c)c.markHydrated(name,revision,source)}
@@ -2601,32 +2821,36 @@ body.general-mode #plist .private-note-btn-v244{display:none!important}
  // v3.80: delta marker가 tick보다 늦게 보이는 경우도 full-family fallback 없이 결국 수렴한다.
  const convergenceRetryV380=Object.create(null);
  function clearConvergenceRetryV380(name){const x=convergenceRetryV380[name];if(!x)return;if(x.timer)clearTimeout(x.timer);delete convergenceRetryV380[name]}
- function scheduleConvergenceRetryV380(name,reason){let x=convergenceRetryV380[name];if(!x)x=convergenceRetryV380[name]={delay:900,timer:null};if(x.timer)return;const wait=Math.max(900,Math.min(30000,Number(x.delay)||900));x.delay=Math.min(30000,Math.round(wait*1.8));x.timer=setTimeout(async()=>{x.timer=null;try{const [r,t]=await Promise.all([ensureRevisions(true),ensureDeltaTicks(true)]);enqueue(r,t,[name],false)}catch(e){console.warn('delta eventual convergence 재시도 실패',name,reason,e);scheduleConvergenceRetryV380(name,'retry-error')}},wait)}
- async function fullPlan(name,def,revision,targetTick,source){const baselineAt=await latestDeltaAt(def),data=await read(def);return {name,def,revision,action:'fresh',data,deltaMode:1,deltaTick:targetTick,deltaAt:baselineAt,source}}
+ function scheduleConvergenceRetryV380(name,reason){let x=convergenceRetryV380[name];if(!x)x=convergenceRetryV380[name]={delay:900,timer:null};if(x.timer)return;const wait=Math.max(900,Math.min(30000,Number(x.delay)||900));x.delay=Math.min(30000,Math.round(wait*1.8));x.timer=setTimeout(async()=>{x.timer=null;try{const epoch=await readyFamilyRouteVSync10();const [r,t]=await Promise.all([ensureRevisions(true),ensureDeltaTicks(true)]);assertFamilyRouteVSync10(epoch);enqueue(r,t,[name],false,epoch)}catch(e){console.warn('delta eventual convergence 재시도 실패',name,reason,e);scheduleConvergenceRetryV380(name,'retry-error')}},wait)}
+ async function fullPlan(name,def,revision,targetTick,source,allowCold=false){const baselineAt=await latestDeltaAt(def);let data;const history=!(state&&Array.isArray(state.scheduleEvents))||state.scheduleEvents.length>0||!!(window.__psuFastSnapshotRestoredV287&&window.__psuFastSnapshotAppliedFamiliesV373&&window.__psuFastSnapshotAppliedFamiliesV373.schedule);if(useInitialScheduleScopeVSync12(name,allowCold&&emptyScheduleCacheVSync12[def.cache],history,false)){const lower=scheduleLowerBoundVSync12(),f=await fb();data=scopedScheduleVSync12(await f.readFreshQuery(def.path,{orderBy:'date',startAtSet:true,startAt:lower}),lower);source='initial-schedule-range'}else data=validatedFamilySnapshotVSync15(await read(def));return {name,def,revision,action:'fresh',data,deltaMode:1,deltaTick:targetTick,deltaAt:baselineAt,source}}
  async function plan(name,revisions,force=false,ticks=null){const def=defs[name],revision=def?sig(def,revisions):'';if(!def)return {name,ok:false,error:new Error('unknown family')};const targetTick=tickOf(ticks||seenDeltaTicks||{},name);let rec=null;try{rec=await cacheRead(def)}catch(_e){}
   try{
    // Pre-v3.77 caches have no provable delta cursor. Establish one canonical baseline once.
-   if(force||!rec||Number(rec.deltaMode)!==1)return await fullPlan(name,def,revision,targetTick,force?'forced-baseline':'migration-baseline');
-   if(Number(rec.deltaTick||0)===targetTick){clearConvergenceRetryV380(name);if(alreadyHydrated(name,String(rec.revision||revision))||fastRevisionMatches(name,String(rec.revision||revision)))return {name,def,revision,action:'skip',source:'delta-current'};return {name,def,revision,action:'cache',data:rec.data,source:'delta-cache-current',deltaMode:1,deltaTick:targetTick,deltaAt:Number(rec.deltaAt)||0}}
+   if(rec&&Number(rec.deltaMode)===1&&Number(rec.deltaTick||0)>targetTick){scheduleConvergenceRetryV380(name,'older-tick');return {name,def,revision:String(rec.revision||''),action:'pending',source:'older-tick',warn:new Error('이전 동기화 지점 무시')}}
+   if(force||!rec||Number(rec.deltaMode)!==1)return await fullPlan(name,def,revision,targetTick,force?'forced-baseline':'migration-baseline',!force&&!rec);
+   if(Number(rec.deltaTick||0)===targetTick){clearConvergenceRetryV380(name);if(alreadyHydrated(name,String(rec.revision||revision))||fastRevisionMatches(name,String(rec.revision||revision)))return {name,def,revision,action:'skip',source:'delta-current',deltaTick:targetTick};return {name,def,revision,action:'cache',data:rec.data,source:'delta-cache-current',deltaMode:1,deltaTick:targetTick,deltaAt:Number(rec.deltaAt)||0}}
    const markers=await queryDeltaReadyV380(def,Number(rec.deltaAt)||0),ids=new Set();let maxAt=Number(rec.deltaAt)||0;Object.values(markers).forEach(m=>{const id=String(m&&m.id||'').trim(),at=Number(m&&m.at);if(id)ids.add(id);if(Number.isFinite(at)&&at>maxAt)maxAt=at});
    if(!ids.size){scheduleConvergenceRetryV380(name,'marker-pending');return {name,def,revision:String(rec.revision||''),action:'pending',source:'delta-marker-pending',warn:new Error('delta marker가 아직 수렴하지 않았습니다. 전체 family GET 없이 eventual retry를 예약합니다.')}};
-   let data=collection(rec.data);for(const id of ids)data=mergeRecord(data,id,await readRecord(def,id));return {name,def,revision,action:'delta',data,deltaMode:1,deltaTick:targetTick,deltaAt:maxAt,source:'delta-records'}
+   if(denseDeltaPlanVSync15(rec.data,ids,name!=='schedule'))return await fullPlan(name,def,revision,targetTick,'dense-delta-baseline');
+   let data=collection(rec.data);data=mergeRecordBatchVSync1(data,await readRecordBatchVSync1(def,ids));return {name,def,revision,action:'delta',data,deltaMode:1,deltaTick:targetTick,deltaAt:maxAt,source:'delta-records'}
   }catch(e){if(rec&&own(rec,'data')){scheduleConvergenceRetryV380(name,'delta-error');if(alreadyHydrated(name,String(rec.revision||'')))return {name,def,revision:String(rec.revision||''),action:'skip',source:'error-cache-current',warn:e};return {name,def,revision:String(rec.revision||''),action:'cache',data:rec.data,source:'error-cache',warn:e}}return {name,def,revision,action:'error',error:e}}
  }
- async function commitPlan(p){if(!p||p.action==='error'){if(p&&p.error)throw p.error;return false}if(p.warn)console.warn('revision family delta 조회 실패 · 캐시 유지',p.name,p.warn);if(p.action==='pending')return false;if(p.action==='skip'){markHydrated(p.name,p.revision,p.source);markReadyWithoutApply(p.name);return false}await apply(p.def,p.data);const canonicalChanged=p.action==='fresh'||p.action==='delta';if(canonicalChanged){const c=coord();if(c&&typeof c.markDirty==='function')c.markDirty(p.name)}markHydrated(p.name,p.revision,p.source);if(p.action==='fresh'||p.action==='delta'||p.action==='cache'){if(canonicalChanged&&Number(p.deltaMode)===1){try{await cacheWrite(p.def,p.revision,p.data,1,p.deltaTick,p.deltaAt);clearConvergenceRetryV380(p.name)}catch(e){console.warn('revision family 영구 캐시 저장 실패',p.name,e)}}}return canonicalChanged}
+ async function commitPlan(p,epoch){if(!p||p.action==='error'){if(p&&p.error)throw p.error;return false}assertFamilyRouteVSync10(epoch);if(p.warn)console.warn('revision family delta 조회 실패 · 캐시 유지',p.name,p.warn);if(p.action==='pending')return false;if(p.action==='skip'){if(!p.warn){markHydrated(p.name,p.revision,p.source);markReadyWithoutApply(p.name);if(p.source==='delta-current'&&typeof syncLatencyVSync26!=='undefined')syncLatencyVSync26.settleCurrent(p.name,p.deltaTick,epoch)}return false}const canonicalChanged=p.action==='fresh'||p.action==='delta';try{await apply(p.def,p.data);assertFamilyRouteVSync10(epoch);if(canonicalChanged){if(Number(p.deltaMode)!==1)throw new Error('동기화 완료 지점 확인 실패');await cacheWrite(p.def,p.revision,p.data,1,p.deltaTick,p.deltaAt);assertFamilyRouteVSync10(epoch);clearConvergenceRetryV380(p.name);if(typeof syncLatencyVSync26!=='undefined')syncLatencyVSync26.finish(p.name,p.deltaTick,epoch);const c=coord();if(c&&typeof c.markDirty==='function')c.markDirty(p.name)}if(!p.warn){markHydrated(p.name,p.revision,p.source);if(p.source==='delta-cache-current'&&typeof syncLatencyVSync26!=='undefined')syncLatencyVSync26.settleCurrent(p.name,p.deltaTick,epoch)}return canonicalChanged}catch(e){scheduleConvergenceRetryV380(p.name,'commit-error');throw e}}
  function mergeAppliedRevisions(names,revisions,isFull){if(isFull){appliedRevisions=Object.assign({},obj(revisions));return}const next=Object.assign({},obj(appliedRevisions));for(const name of names){const def=defs[name];if(!def)continue;for(const k of def.keys)next[k]=obj(revisions)[k]}appliedRevisions=next}
- async function syncNames(names,revisions,force=false,ticks=null){await waitBootHydrationV373();names=[...new Set((names||[]).filter(n=>defs[n]))];if(!names.length)return {changed:false,ok:true};const tickSnap=Object.assign({},obj(ticks||seenDeltaTicks||{})),plans=await Promise.all(names.map(n=>plan(n,revisions,force,tickSnap)));const c=coord();if(c)c.begin();let changed=false,ok=true;try{for(const p of plans){try{if(p&&p.action==='pending')ok=false;if(await commitPlan(p))changed=true}catch(e){ok=false;console.warn('revision family 동기화 실패',p&&p.name,e)}}}finally{if(c)c.end()}const isFull=names.length===Object.keys(defs).length&&Object.keys(defs).every(n=>names.includes(n));if(ok&&(fullSyncDone||isFull)){mergeAppliedRevisions(names,revisions,isFull);if(isFull)fullSyncDone=true;try{if(window.__psuFastSnapshotScheduleSaveV287)window.__psuFastSnapshotScheduleSaveV287()}catch(_e){}}return {changed,ok}}
- async function refresh(name,revisions=null,force=false,ticks=null){if(!defs[name])return false;if(!revisions)revisions=await ensureRevisions();if(!ticks)ticks=await ensureDeltaTicks();const r=await syncNames([name],revisions,force,ticks);return !!r.changed}
- async function syncAll(revisions=null,force=false,ticks=null){if(!revisions)revisions=await ensureRevisions();if(!ticks)ticks=await ensureDeltaTicks();seenRevisions=Object.assign({},obj(revisions));seenDeltaTicks=Object.assign({},obj(ticks));const r=await syncNames(Object.keys(defs),seenRevisions,force,seenDeltaTicks);return !!r.changed}
- function enqueue(revisions,ticks,names,force=false){revisions=Object.assign({},obj(revisions));ticks=Object.assign({},obj(ticks));names=[...new Set((names||[]).filter(n=>defs[n]))];if(!names.length)return;if(pendingBatch){pendingBatch.revisions=revisions;pendingBatch.ticks=ticks;names.forEach(n=>pendingBatch.names.add(n));pendingBatch.force=pendingBatch.force||force}else pendingBatch={revisions,ticks,names:new Set(names),force:!!force};if(!batchRunning)drain()}
- async function drain(){if(batchRunning)return;batchRunning=true;try{while(pendingBatch){const b=pendingBatch;pendingBatch=null;await syncNames([...b.names],b.revisions,b.force,b.ticks)}}finally{batchRunning=false}}
+ function syncNames(names,revisions,force=false,ticks=null,epoch=familyRouteEpochVSync10()){const n=[...(names||[])],r=Object.assign({},obj(revisions)),t=Object.assign({},obj(ticks||seenDeltaTicks||{}));return familyWorkVSync3(()=>syncNamesNowVSync3(n,r,force,t,epoch))}
+ async function syncNamesNowVSync3(names,revisions,force=false,ticks=null,requestEpoch=familyRouteEpochVSync10()){await waitBootHydrationV373();names=[...new Set((names||[]).filter(n=>defs[n]))];if(!names.length)return {changed:false,ok:true};let epoch,plans;try{epoch=await readyFamilyRouteVSync10();if(requestEpoch!==epoch){/* Do not join a metadata request started before the stale/mixed batch was detected. */const previousLoads=[revisionLoad,deltaLoad].filter(Boolean);if(previousLoads.length)await Promise.allSettled(previousLoads);assertFamilyRouteVSync10(epoch);[revisions,ticks]=await Promise.all([ensureRevisions(true),ensureDeltaTicks(true)]);assertFamilyRouteVSync10(epoch)}const tickSnap=Object.assign({},obj(ticks||seenDeltaTicks||{}));plans=await Promise.all(names.map(n=>plan(n,revisions,force,tickSnap)));assertFamilyRouteVSync10(epoch)}catch(e){for(const n of names)scheduleConvergenceRetryV380(n,'route-plan-error');console.warn('revision family 경로 재조회 필요',e);return {changed:false,ok:false}}const c=coord();if(c)c.begin();let changed=false,ok=true;try{for(const p of plans){try{if(!p||p.warn||p.action==='pending'||p.action==='error')ok=false;if(await commitPlan(p,epoch))changed=true}catch(e){ok=false;scheduleConvergenceRetryV380(p&&p.name,'route-commit-error');console.warn('revision family 동기화 실패',p&&p.name,e)}}}finally{if(c)c.end()}if(familyRouteEpochVSync10()!==epoch){ok=false;for(const n of names)scheduleConvergenceRetryV380(n,'route-changed')}const isFull=names.length===Object.keys(defs).length&&Object.keys(defs).every(n=>names.includes(n));if(ok&&(fullSyncDone||isFull)){mergeAppliedRevisions(names,revisions,isFull);if(isFull)fullSyncDone=true;try{if(window.__psuFastSnapshotScheduleSaveV287)window.__psuFastSnapshotScheduleSaveV287()}catch(_e){}}return {changed,ok}}
+ async function refresh(name,revisions=null,force=false,ticks=null){if(!defs[name])return false;const epoch=familyRouteEpochVSync10();if(!revisions)revisions=await ensureRevisions();if(!ticks)ticks=await ensureDeltaTicks();const r=await syncNames([name],revisions,force,ticks,epoch);return !!r.changed}
+ async function syncAll(revisions=null,force=false,ticks=null){const epoch=familyRouteEpochVSync10();if(!revisions)revisions=await ensureRevisions();if(!ticks)ticks=await ensureDeltaTicks();seenRevisions=Object.assign({},obj(revisions));seenDeltaTicks=Object.assign({},obj(ticks));const r=await syncNames(Object.keys(defs),seenRevisions,force,seenDeltaTicks,epoch);return !!r.changed}
+ function enqueue(revisions,ticks,names,force=false,epoch=familyRouteEpochVSync10()){revisions=Object.assign({},obj(revisions));ticks=Object.assign({},obj(ticks));names=[...new Set((names||[]).filter(n=>defs[n]))];if(!names.length)return;if(pendingBatch){/* A delayed revision read may deliver an older tick vector after a newer batch. Mixed route generations also need fresh metadata. Null forces the existing ready-route metadata recheck in syncNamesNowVSync3. */const needsFresh=pendingBatch.epoch!==epoch||[...pendingBatch.names,...names].some(n=>tickOf(pendingBatch.ticks,n)>tickOf(ticks,n));pendingBatch.epoch=needsFresh?null:epoch;pendingBatch.revisions=revisions;pendingBatch.ticks=ticks;names.forEach(n=>pendingBatch.names.add(n));pendingBatch.force=pendingBatch.force||force}else pendingBatch={epoch,revisions,ticks,names:new Set(names),force:!!force};if(!batchRunning)drain()}
+ async function drain(){if(batchRunning)return;batchRunning=true;try{while(pendingBatch){const b=pendingBatch;pendingBatch=null;await syncNames([...b.names],b.revisions,b.force,b.ticks,b.epoch)}}finally{batchRunning=false}}
  function onRevisions(next){seenRevisions=Object.assign({},obj(next));return seenRevisions}
  function bindRevisionMeta(){if(revBound||!window.__psuDbRefV355)return;revBound=true;try{revRef=window.__psuDbRefV355('meta/relayRevisions');revRef.on('value',s=>onRevisions(obj(s&&s.val?s.val():{})),e=>{console.warn('revision 메타 신호 연결 실패',e);revBound=false;revRef=null;setTimeout(bindRevisionMeta,1800)})}catch(e){revBound=false;setTimeout(bindRevisionMeta,1800)}}
- function onDeltaTicks(next){next=Object.assign({},obj(next));const prev=seenDeltaTicks;seenDeltaTicks=next;const changed=!fullSyncDone?Object.keys(defs):Object.keys(defs).filter(name=>tickOf(prev,name)!==tickOf(next,name));if(!changed.length)return;Promise.resolve(ensureRevisions(true)).catch(()=>seenRevisions||{}).then(r=>enqueue(r,next,changed,false))}
+ function onDeltaTicks(next){next=Object.assign({},obj(next));const epoch=familyRouteEpochVSync10(),prev=seenDeltaTicks;if(typeof syncLatencyVSync26!=='undefined')syncLatencyVSync26.observe(next,epoch);seenDeltaTicks=next;const changed=!fullSyncDone?Object.keys(defs):Object.keys(defs).filter(name=>tickOf(prev,name)!==tickOf(next,name));if(!changed.length)return;Promise.resolve(ensureRevisions(true)).then(r=>{if(epoch!==familyRouteEpochVSync10()){for(const n of changed)scheduleConvergenceRetryV380(n,'route-signal-changed');return}enqueue(r,next,changed,false,epoch)}).catch(()=>{for(const n of changed)scheduleConvergenceRetryV380(n,'revision-signal-error')})}
  function bindDelta(){if(deltaBound||!window.__psuDbRefV355)return;deltaBound=true;try{deltaRef=window.__psuDbRefV355('meta/deltaTicks');deltaRef.on('value',s=>onDeltaTicks(obj(s&&s.val?s.val():{})),e=>{console.warn('delta 신호 연결 실패',e);deltaBound=false;deltaRef=null;setTimeout(bindDelta,1800)})}catch(e){deltaBound=false;setTimeout(bindDelta,1800)}}
  function bindRevision(){bindRevisionMeta();bindDelta()}
- async function rebuild(){for(const d of Object.values(defs)){try{await idbDeleteV370(d.cache)}catch(_e){}try{localStorage.removeItem(d.cache)}catch(_e){}}fullSyncDone=false;appliedRevisions=null;const [revisions,ticks]=await Promise.all([ensureRevisions(true),ensureDeltaTicks(true)]);seenRevisions=Object.assign({},obj(revisions));seenDeltaTicks=Object.assign({},obj(ticks));return syncAll(seenRevisions,true,seenDeltaTicks)}
- window.__revisionFamilySyncV369={defs,refresh,syncAll,onRevisions,onDeltaTicks,rebuild,getRevisions:()=>Object.assign({},appliedRevisions||{}),getDeltaTicks:()=>Object.assign({},seenDeltaTicks||{}),ensureRevisions,ensureDeltaTicks,hydratePersistedFamiliesV373};
+ function rebuild(){return familyWorkVSync3(rebuildNowVSync3)}
+ async function rebuildNowVSync3(){const epoch=await readyFamilyRouteVSync10();const [revisions,ticks]=await Promise.all([ensureRevisions(true),ensureDeltaTicks(true)]);assertFamilyRouteVSync10(epoch);seenRevisions=Object.assign({},obj(revisions));seenDeltaTicks=Object.assign({},obj(ticks));const result=await syncNamesNowVSync3(Object.keys(defs),seenRevisions,true,seenDeltaTicks,epoch);if(!result.ok)throw new Error('복구 동기화 미완료 · 기존 정상 캐시 유지');return !!result.changed}
+ window.__revisionFamilySyncV369={defs,getRecordSyncMetrics:()=>({...recordMetricsVSync1,active:recordActiveVSync1,queued:recordWaitersVSync1.length}),getSyncLatencyMetrics:()=>syncLatencyVSync26.snapshot(),refresh,syncAll,onRevisions,onDeltaTicks,rebuild,getRevisions:()=>Object.assign({},appliedRevisions||{}),getDeltaTicks:()=>Object.assign({},seenDeltaTicks||{}),ensureRevisions,ensureDeltaTicks,hydratePersistedFamiliesV373};
  hydratePersistedFamiliesV373().finally(()=>bindRevision());window.addEventListener('psu-transport-mode',()=>{Promise.resolve(hydratePersistedFamiliesV373()).finally(()=>{if(!revBound||!deltaBound)setTimeout(bindRevision,30)})});setTimeout(()=>{Promise.resolve(hydratePersistedFamiliesV373()).finally(()=>{if(!revBound||!deltaBound)bindRevision()})},300);
 })();
 </script>
